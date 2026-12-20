@@ -31,6 +31,16 @@ before(async () => {
 });
 after(async () => { await fs.rm(dir, { recursive: true, force: true }); });
 
+test('native language switching preserves options and localizes worker messages', { skip: process.platform !== 'darwin' }, () => {
+  for (const [source, test] of [['Engine', 'native-options'], ['EngineText', 'engine-text']]) {
+    const executable = path.join(dir, test);
+    execFileSync('xcrun', ['swiftc', '-target', 'arm64-apple-macosx13.5',
+      path.join(__dirname, '../src/native/Language.swift'), path.join(__dirname, '../src/native', source + '.swift'),
+      path.join(__dirname, test + '.swift'), '-o', executable]);
+    execFileSync(executable);
+  }
+});
+
 test('probe finds duration, frame rate, dimensions and streams', () => {
   assert.equal(source.video.fps, 30); assert.equal(source.video.width, 640);
   assert.equal(source.audio.sampleRate, 48000); assert.equal(source.video.frames, 60);

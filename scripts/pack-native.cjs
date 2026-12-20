@@ -48,6 +48,7 @@ function buildNativeApp(app, {
     CFBundleShortVersionString: version,
     CFBundleVersion: version,
     CFBundleDevelopmentRegion: 'zh_CN',
+    CFBundleLocalizations: ['zh-Hans', 'en'],
     LSMinimumSystemVersion: '13.5',
     LSApplicationCategoryType: 'public.app-category.video',
     NSHighResolutionCapable: true,

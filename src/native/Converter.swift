@@ -6,11 +6,11 @@ import IOKit.pwr_mgt
 
 enum Appearance: String, CaseIterable {
     case system, light, dark
-    var title: String {
+    @MainActor var title: String {
         switch self {
-        case .system: "跟随系统"
-        case .light: "浅色"
-        case .dark: "深色"
+        case .system: L("跟随系统", "System")
+        case .light: L("浅色", "Light")
+        case .dark: L("深色", "Dark")
         }
     }
     var native: NSAppearance? {
@@ -25,13 +25,14 @@ enum Appearance: String, CaseIterable {
 private struct Preferences: Codable {
     var directory: String?
     var theme: String?
+    var language: String?
 }
 
 struct Cover {
     let url: URL
     let image: NSImage
     let time: Double?
-    var name: String { time == nil ? url.lastPathComponent : "视频截帧" }
+    @MainActor var name: String { time == nil ? url.lastPathComponent : L("视频截帧", "Video frame") }
 }
 
 struct FilmFrame: Identifiable {
@@ -55,6 +56,7 @@ final class Converter: ObservableObject {
     @Published var inputError = ""
     @Published private(set) var planning = false
     @Published private(set) var appearance = Appearance.system
+    @Published private(set) var language = AppLanguage.zh
     @Published private(set) var directory: URL
     @Published private(set) var followsSource = true
     @Published private(set) var loading = false
@@ -110,6 +112,11 @@ final class Converter: ObservableObject {
                 followsSource = false
             }
         }
+        let preferred = Locale.preferredLanguages.first ?? Locale.current.identifier
+        let systemLanguage: AppLanguage = Locale.Language(identifier: preferred).languageCode?.identifier == "zh" ? .zh : .en
+        let selected = preferences.language.flatMap(AppLanguage.init(rawValue:)) ?? systemLanguage
+        language = selected
+        AppLanguage.current = selected
         do { engine = try Engine(resources: resources) }
         catch { engine = nil; self.error = error.localizedDescription }
         if let engine {
@@ -125,9 +132,9 @@ final class Converter: ObservableObject {
     func unavailable(_ mode: Mode) -> String? {
         guard let media else { return nil }
         switch mode {
-        case .video, .gif: return media.video == nil ? "这个文件没有视频画面" : nil
-        case .audio: return media.audio == nil ? "这个文件没有音轨" : nil
-        case .subtitle: return media.subtitles.isEmpty ? "这个文件没有字幕轨" : nil
+        case .video, .gif: return media.video == nil ? L("这个文件没有视频画面", "This file has no video track.") : nil
+        case .audio: return media.audio == nil ? L("这个文件没有音轨", "This file has no audio track.") : nil
+        case .subtitle: return media.subtitles.isEmpty ? L("这个文件没有字幕轨", "This file has no subtitle tracks.") : nil
         }
     }
 
@@ -149,6 +156,15 @@ final class Converter: ObservableObject {
         savePreferences()
     }
 
+    func setLanguage(_ value: AppLanguage) {
+        guard value != language else { return }
+        AppLanguage.current = value
+        language = value
+        preferences.language = value.rawValue
+        savePreferences()
+        if !exporting && !loading { requestPlan() }
+    }
+
     private func present(_ panel: NSSavePanel) async -> NSApplication.ModalResponse {
         activePanel = panel
         defer { activePanel = nil }
@@ -163,7 +179,8 @@ final class Converter: ObservableObject {
         guard !disabled else { return }
         Task {
             let panel = NSOpenPanel()
-            panel.title = "选择视频或音频"
+            panel.title = L("选择视频或音频", "Choose a Video or Audio File")
+            panel.prompt = L("打开", "Open")
             panel.allowedContentTypes = [.movie, .video, .audio]
                 + ["mkv", "webm", "mka", "asf"].compactMap { UTType(filenameExtension: $0) }
             panel.allowsMultipleSelection = false
@@ -218,7 +235,8 @@ final class Converter: ObservableObject {
         guard !disabled else { return }
         Task {
             let panel = NSOpenPanel()
-            panel.title = "选择保存位置"
+            panel.title = L("选择保存位置", "Choose a Destination")
+            panel.prompt = L("选择", "Choose")
             panel.directoryURL = directory
             panel.canChooseDirectories = true
             panel.canChooseFiles = false
@@ -407,7 +425,8 @@ final class Converter: ObservableObject {
         guard !disabled else { return }
         Task {
             let panel = NSOpenPanel()
-            panel.title = "选择片头封面"
+            panel.title = L("选择片头封面", "Choose a Cover Image")
+            panel.prompt = L("打开", "Open")
             panel.allowedContentTypes = [.png, .jpeg, .webP]
             guard await present(panel) == .OK, let url = panel.url else { return }
             guard let image = NSImage(contentsOf: url), image.isValid else { error = "无法读取这张图片"; return }
@@ -461,10 +480,11 @@ final class Converter: ObservableObject {
                 if options.mode == .video || options.mode == .gif { refreshTimeline() }
             }
             let panel = NSSavePanel()
-            panel.title = "导出到"
+            panel.title = L("导出到", "Export To")
+            panel.prompt = L("保存", "Save")
             panel.canCreateDirectories = true
             panel.directoryURL = directory
-            let name = media.url.deletingPathExtension().lastPathComponent + "_导出"
+            let name = media.url.deletingPathExtension().lastPathComponent + L("_导出", "_export")
             if let type = UTType(filenameExtension: plan.extension), type.preferredFilenameExtension == plan.extension, !type.isDynamic {
                 panel.allowedContentTypes = [type]
                 panel.nameFieldStringValue = name
@@ -481,7 +501,7 @@ final class Converter: ObservableObject {
                 let fingerprint: String? = try await engine.call("fingerprint", ["path": url.path])
                 started = Date()
                 preventedSleep = IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
-                    IOPMAssertionLevel(kIOPMAssertionLevelOn), "Quick Converter 正在导出" as CFString, &assertion) == kIOReturnSuccess
+                    IOPMAssertionLevel(kIOPMAssertionLevelOn), L("Quick Converter 正在导出", "Quick Converter is exporting") as CFString, &assertion) == kIOReturnSuccess
                 output = try await engine.call("export", ExportRequest(options: options, output: url.path, expectedTarget: fingerprint)) { [weak self] update in
                     guard let self else { return }
                     progress = ExportProgress(seconds: update.seconds ?? progress?.seconds, speed: update.speed ?? progress?.speed,

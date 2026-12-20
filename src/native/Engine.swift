@@ -3,12 +3,12 @@ import Foundation
 enum Mode: String, CaseIterable, Codable, Identifiable {
     case video, audio, gif, subtitle
     var id: Self { self }
-    var title: String {
+    @MainActor var title: String {
         switch self {
-        case .video: "视频"
-        case .audio: "音频"
+        case .video: L("视频", "Video")
+        case .audio: L("音频", "Audio")
         case .gif: "GIF"
-        case .subtitle: "字幕"
+        case .subtitle: L("字幕", "Subtitles")
         }
     }
     var icon: String {
@@ -36,8 +36,8 @@ struct Media: Decodable, Identifiable {
             (Int(resolution) ?? 0) > min(width, height)
         }
 
-        var resolutionChoices: [(String, String)] {
-            var choices = [("source", "原始 · \(width) × \(height)")]
+        @MainActor var resolutionChoices: [(String, String)] {
+            var choices = [("source", L("原始", "Original") + " · \(width) × \(height)")]
             guard !hdr, width > 0, height > 0 else { return choices }
             let short = min(width, height)
             let long = max(width, height)
@@ -49,7 +49,7 @@ struct Media: Decodable, Identifiable {
                 if edge > short {
                     guard edge <= 1080, long < 1920 else { break }
                     if edge >= maxShort {
-                        choices.append((String(edge), edge == maxShort ? "\(edge)p" : "长边 1920"))
+                        choices.append((String(edge), edge == maxShort ? "\(edge)p" : L("长边 1920", "Long edge 1920")))
                         break
                     }
                 }

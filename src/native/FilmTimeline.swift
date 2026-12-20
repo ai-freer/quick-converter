@@ -20,30 +20,33 @@ struct FilmTimeline: View {
                 (Text(timeCode(converter.position)).fontWeight(.semibold)
                  + Text(" / " + timeCode(video.duration)).foregroundColor(.secondary))
                     .font(.system(size: 13, design: .monospaced))
+                    .fixedSize()
                 HStack(spacing: 8) {
                     Button { converter.step(-1) } label: {
-                        Label("上一帧", systemImage: "chevron.left").frame(minHeight: 20)
+                        Label(L("上一帧", "Previous frame"), systemImage: "chevron.left").frame(minHeight: 20)
                     }
                         .disabled(converter.position <= 0)
                     Button { converter.step(1) } label: {
-                        Label("下一帧", systemImage: "chevron.right").frame(minHeight: 20)
+                        Label(L("下一帧", "Next frame"), systemImage: "chevron.right").frame(minHeight: 20)
                     }
                         .disabled(converter.position >= converter.lastFrame)
                 }
                 .modifier(GlassButton())
                 .controlSize(.large)
+                .fixedSize()
                 .disabled(converter.disabled)
-                Text(converter.previewError ? "这一位置无法预览，请移动指示线重试"
-                    : gif ? "拖动黄色边框选择 GIF 片段，左右方向键微调 0.1 秒"
-                    : "拖动白线预览画面，聚焦后用 ← → 逐帧移动")
+                Text(converter.previewError ? L("这一位置无法预览，请移动指示线重试", "Move the playhead to retry the preview.")
+                    : gif ? L("拖动黄色边框选择 GIF 片段，左右方向键微调 0.1 秒", "Drag the yellow edges. Use ← → for 0.1 s steps.")
+                    : L("拖动白线预览画面，聚焦后用 ← → 逐帧移动", "Drag to preview. Use ← → to step by frame."))
                     .lineLimit(1).foregroundStyle(.secondary).font(.system(size: 12))
                 Spacer(minLength: 0)
                 if !gif {
                     Button(action: converter.saveFrameCover) {
-                        Text(converter.coverSaving ? "正在保存…" : "设为封面").frame(minHeight: 20)
+                        Text(converter.coverSaving ? L("正在保存…", "Saving…") : L("设为封面", "Set as cover")).frame(minHeight: 20)
                     }
                         .modifier(GlassButton())
                         .controlSize(.large)
+                        .fixedSize()
                         .disabled(!converter.canSetCover)
                 }
             }
@@ -60,12 +63,12 @@ struct FilmTimeline: View {
                         handle(.start, width: width).offset(x: inset + offset(start, width) - 14, y: 9)
                         handle(.end, width: width).offset(x: inset + offset(end, width), y: 9)
                     } else if let cover = converter.cover?.time {
-                        Text("封面")
+                        Text(L("封面", "Cover"))
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(.blue, in: Capsule())
-                            .position(x: max(19, min(geometry.size.width - 19, inset + offset(cover, width))), y: 1)
+                            .position(x: max(22, min(geometry.size.width - 22, inset + offset(cover, width))), y: 1)
                             .allowsHitTesting(false)
                     }
                 }
@@ -134,7 +137,7 @@ struct FilmTimeline: View {
             converter.seek(duration * gesture.location.x / width)
         })
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(gif ? "预览时间" : "封面时间")
+        .accessibilityLabel(gif ? L("预览时间", "Preview time") : L("封面时间", "Cover time"))
         .accessibilityValue(timeCode(converter.position))
         .accessibilityAdjustableAction { direction in
             if direction == .increment { converter.step(1) }
@@ -156,7 +159,7 @@ struct FilmTimeline: View {
             if dragAnchor == nil { dragAnchor = value }
             move(handle, to: (dragAnchor ?? value) + duration * gesture.translation.width / width)
         }.onEnded { _ in dragAnchor = nil })
-        .accessibilityLabel(handle == .start ? "GIF 开始" : "GIF 结束")
+        .accessibilityLabel(handle == .start ? L("GIF 开始", "GIF start") : L("GIF 结束", "GIF end"))
         .accessibilityValue(timeCode(value))
         .accessibilityAdjustableAction { direction in
             if direction == .increment { move(handle, to: value + 0.1) }

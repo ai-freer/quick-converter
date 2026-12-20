@@ -1,7 +1,7 @@
 {
   "name": "quick-converter",
-  "version": "0.3.0",
-  "license": "MIT",
+  "version": "0.3.1",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "description": "A local media export workbench for macOS",
   "author": "Daniel",
@@ -36,7 +36,7 @@
     "appId": "local.quickconverter.app",
     "productName": "Quick Converter",
     "directories": { "output": "dist" },
-    "files": ["src/main.cjs", "src/preload.cjs", "src/core/**/*", "renderer-dist/**/*", "package.json", "THIRD-PARTY-NOTICES.md", "COPYING.GPLv3"],
+    "files": ["src/main.cjs", "src/preload.cjs", "src/core/**/*", "renderer-dist/**/*", "package.json", "THIRD-PARTY-NOTICES.md", "LICENSE", "COPYING.GPLv3"],
     "extraResources": [{ "from": "vendor/darwin-arm64", "to": "engine", "filter": ["ffmpeg", "ffprobe"] }, { "from": "vendor/manifest.json", "to": "engine/manifest.json" }],
     "mac": {
       "category": "public.app-category.video",

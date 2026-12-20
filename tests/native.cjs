@@ -37,11 +37,7 @@ async function waitFor(description, check, timeout = 12_000) {
   let pid;
   try {
     await Promise.all([fs.mkdir(artifacts, { recursive: true }), fs.mkdir(profile), fs.mkdir(fixed)]);
-    const optionTests = path.join(temp, 'native-options');
-    run('/usr/bin/xcrun', ['swiftc', path.join(root, 'src/native/Engine.swift'),
-      path.join(__dirname, 'native-options.swift'), '-o', optionTests]);
-    run(optionTests, []);
-    await fs.writeFile(prefs, JSON.stringify({ directory: fixed, theme: 'light' }));
+    await fs.writeFile(prefs, JSON.stringify({ directory: fixed, theme: 'light', language: 'zh' }));
     await fs.writeFile(subtitle, '1\n00:00:00,200 --> 00:00:02,000\n你好，世界\n');
     await ff(['-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30:d=3',
       '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3', '-i', subtitle,
@@ -103,6 +99,17 @@ async function waitFor(description, check, timeout = 12_000) {
     press('取消');
     await waitFor('controls restored after cancelling the file panel', () => ax('enabled', '导出文件', '', 'AXButton') === 'true');
     screenshot('01-native-light.png');
+    for (const [menu, language, choice, label, value] of [
+      ['显示', '语言', 'English', 'Lossless remux', 'en'],
+      ['View', 'Language', '简体中文', '直接封装 · 无损极速', 'zh'],
+    ]) {
+      for (const item of [menu, language, choice]) ax('menu-press', item);
+      await contains(label);
+      assert.match(tree(), /演示视频.mp4/);
+      const saved = JSON.parse(await fs.readFile(prefs, 'utf8'));
+      assert.equal(saved.language, value);
+      assert.equal(saved.theme, 'light');
+    }
 
     press('下一帧');
     await contains('00:00.033 /');

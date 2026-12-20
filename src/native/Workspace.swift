@@ -212,8 +212,8 @@ struct Workspace: View {
             if dragging, !converter.disabled, converter.media != nil {
                 VStack(spacing: 10) {
                     Image(systemName: "arrow.down.to.line").font(.system(size: 38))
-                    Text("松开，放入文件").font(.title2.bold())
-                    Text("一次处理一个视频或音频").foregroundStyle(.secondary)
+                    Text(L("松开，放入文件", "Drop to open")).font(.title2.bold())
+                    Text(L("一次处理一个视频或音频", "One video or audio file at a time")).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.regularMaterial)
@@ -234,6 +234,7 @@ struct Workspace: View {
         .font(.system(size: 13))
         .ignoresSafeArea(.container, edges: embedsToolbar ? .top : [])
         .modifier(SystemToolbar(modes: modeButtons, status: engineLabel))
+        .environment(\.locale, Locale(identifier: converter.language == .zh ? "zh_CN" : "en_US"))
     }
 
     private var panelColor: Color {
@@ -299,22 +300,22 @@ struct Workspace: View {
     }
 
     private var engineStatus: String {
-        guard let hardware = converter.hardware else { return "正在检测转换引擎" }
-        return hardware.h264 || hardware.hevc ? "Mac 硬件加速已就绪" : "本地转换引擎已就绪"
+        guard let hardware = converter.hardware else { return L("正在检测转换引擎", "Checking media engine…") }
+        return hardware.h264 || hardware.hevc ? L("Mac 硬件加速已就绪", "Hardware acceleration ready") : L("本地转换引擎已就绪", "Media engine ready")
     }
 
     private var empty: some View {
         let dropReady = dragging && !converter.disabled
-        let title = dropReady ? "松开，放入文件" : "拖入视频或音频"
+        let title = dropReady ? L("松开，放入文件", "Drop to open") : L("拖入视频或音频", "Drop a video or audio file")
         return VStack(spacing: 20) {
             importMark
                 .scaleEffect(dropReady && !reduceMotion ? 1.06 : 1)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: dropReady)
-            Text(converter.loading ? "正在读取文件…" : title)
+            Text(converter.loading ? L("正在读取文件…", "Opening file…") : title)
                 .font(.system(size: 30, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             Button(action: converter.chooseSource) {
-                Label("选择文件…", systemImage: "folder")
+                Label(L("选择文件…", "Choose File…"), systemImage: "folder")
                     .font(.system(size: 15, weight: .semibold))
                     .padding(.horizontal, 10)
                     .frame(minHeight: 28)
@@ -333,8 +334,8 @@ struct Workspace: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("支持 MP4、MOV、MKV、WebM、MP3 等格式")
-                Text("本机转换，不修改原文件").font(.system(size: 12))
+                .accessibilityLabel(L("支持 MP4、MOV、MKV、WebM、MP3 等格式", "Supports MP4, MOV, MKV, WebM, MP3 and more"))
+                Text(L("本机转换，不修改原文件", "Converted locally. Your original stays intact.")).font(.system(size: 12))
             }
             .foregroundStyle(.secondary)
         }
@@ -375,12 +376,12 @@ struct Workspace: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(media.name).font(.system(size: 15, weight: .semibold)).lineLimit(1).truncationMode(.middle).help(media.path)
                     Text("\(byteLabel(media.size))   \(timeLabel(media.duration))").foregroundStyle(.secondary)
-                    Text("\(media.audioCount) 条音轨，\(media.subtitles.count) 条字幕轨").foregroundStyle(.tertiary)
+                    Text(L("\(media.audioCount) 条音轨，\(media.subtitles.count) 条字幕轨", "Audio tracks: \(media.audioCount)   Subtitles: \(media.subtitles.count)")).foregroundStyle(.tertiary)
                 }
                 .font(.system(size: 12))
                 HStack(spacing: 8) {
-                    sidebarButton("显示源文件") { converter.reveal(media.url) }.help(media.path)
-                    sidebarButton("更换文件", action: converter.chooseSource).disabled(converter.disabled)
+                    sidebarButton(L("显示源文件", "Show in Finder")) { converter.reveal(media.url) }.help(media.path)
+                    sidebarButton(L("更换文件", "Change File"), action: converter.chooseSource).disabled(converter.disabled)
                     Spacer(minLength: 0)
                 }
             }
@@ -403,23 +404,23 @@ struct Workspace: View {
             if media.video == nil {
                 VStack(spacing: 7) {
                     Image(systemName: "music.note").font(.system(size: 27))
-                    Text("音频文件").font(.system(size: 12))
+                    Text(L("音频文件", "Audio file")).font(.system(size: 12))
                     if !converter.playbackFailed { PreviewPlayer(player: converter.player).frame(height: 36) }
                 }
                 .foregroundStyle(.white.opacity(0.64))
                 .padding(12)
             } else if !converter.playbackFailed {
-                PreviewPlayer(player: converter.player).accessibilityLabel("源视频预览")
+                PreviewPlayer(player: converter.player).accessibilityLabel(L("源视频预览", "Video preview"))
             } else if converter.preview == nil {
                 VStack(spacing: 8) {
                     Image(systemName: "play.rectangle").font(.system(size: 28))
-                    Text("这个编码无法在窗口内播放，不影响转换").font(.system(size: 12))
+                    Text(L("这个编码无法在窗口内播放，不影响转换", "Preview unavailable for this codec. You can still export.")).font(.system(size: 12))
                 }
                 .foregroundStyle(.white.opacity(0.64))
             }
             if media.video != nil, let preview = converter.preview, converter.scrubbing || converter.playbackFailed {
                 Color.black
-                Image(nsImage: preview).resizable().scaledToFit().accessibilityLabel("时间轴所在画面")
+                Image(nsImage: preview).resizable().scaledToFit().accessibilityLabel(L("时间轴所在画面", "Current frame"))
                 if !converter.playbackFailed {
                     VStack {
                         Spacer()
@@ -428,7 +429,7 @@ struct Workspace: View {
                                 converter.returnToPlayback()
                                 converter.player.play()
                             } label: { Image(systemName: "play.fill") }
-                                .accessibilityLabel("播放源视频")
+                                .accessibilityLabel(L("播放源视频", "Play video"))
                                 .modifier(GlassIconButton())
                                 .controlSize(.large)
                             Spacer()
@@ -439,7 +440,7 @@ struct Workspace: View {
                 }
             }
             if converter.loading {
-                Text("正在分析文件…")
+                Text(L("正在分析文件…", "Analyzing file…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.black.opacity(0.6)).foregroundStyle(.white)
             }
@@ -451,12 +452,12 @@ struct Workspace: View {
     private var message: some View {
         HStack {
             Image(systemName: converter.error.isEmpty ? "checkmark.circle" : "exclamationmark.triangle").foregroundStyle(converter.error.isEmpty ? .blue : .red)
-            Text(converter.error.isEmpty ? converter.notice : converter.error)
+            Text(localizedEngineText(converter.error.isEmpty ? converter.notice : converter.error))
             Spacer()
             Button {
                 converter.error = ""
                 converter.notice = ""
-            } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("关闭提示")
+            } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel(L("关闭提示", "Dismiss"))
         }
         .padding(10)
         .background(panelColor, in: RoundedRectangle(cornerRadius: 10))
@@ -466,21 +467,21 @@ struct Workspace: View {
         HStack(spacing: 12) {
             if converter.exporting {
                 progressSection
-                Button(action: converter.cancelExport) { Text("取消导出").frame(minHeight: 24) }
+                Button(action: converter.cancelExport) { Text(L("取消导出", "Cancel Export")).frame(minHeight: 24) }
                     .disabled(converter.cancelling)
                     .modifier(GlassButton())
             } else if let output = converter.output {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 20)).foregroundStyle(.green)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("导出完成   \(byteLabel(output.size))").fontWeight(.semibold)
+                    Text(L("导出完成", "Export complete") + "   " + byteLabel(output.size)).fontWeight(.semibold)
                     Text(output.path).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(output.path)
                 }
                 Spacer()
-                Button(action: converter.export) { Text("再次导出").frame(minHeight: 24) }
+                Button(action: converter.export) { Text(L("再次导出", "Export Again")).frame(minHeight: 24) }
                     .disabled(!converter.canExport)
                     .modifier(GlassButton())
                 Button { converter.reveal(URL(fileURLWithPath: output.path)) } label: {
-                    Text("在 Finder 中显示").frame(minHeight: 24)
+                    Text(L("在 Finder 中显示", "Show in Finder")).frame(minHeight: 24)
                 }
                 .modifier(MainAction())
             } else {
@@ -489,7 +490,7 @@ struct Workspace: View {
                 if converter.media != nil {
                     summary(compact: compact)
                     Button(action: converter.export) {
-                        Label(converter.loading ? "正在读取…" : "导出文件", systemImage: "arrow.down.to.line")
+                        Label(converter.loading ? L("正在读取…", "Opening…") : L("导出文件", "Export"), systemImage: "arrow.down.to.line")
                             .padding(.horizontal, 6)
                             .frame(minHeight: 24)
                     }
@@ -510,7 +511,7 @@ struct Workspace: View {
             Button(action: converter.chooseDirectory) {
                 HStack(spacing: 8) {
                     Image(systemName: "folder").foregroundStyle(.secondary)
-                    Text("保存到").foregroundStyle(.secondary).fixedSize()
+                    Text(L("保存到", "Save to")).foregroundStyle(.secondary).fixedSize()
                     Text(locationLabel).foregroundStyle(.primary).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary)
@@ -519,21 +520,21 @@ struct Workspace: View {
                 .frame(maxWidth: compact ? 270 : 340)
             }
             .buttonStyle(LocationRowStyle())
-            .accessibilityLabel("保存位置")
+            .accessibilityLabel(L("保存位置", "Destination"))
             .accessibilityValue(locationLabel)
             .help(converter.directory.path)
             .disabled(converter.disabled)
             if converter.media != nil {
                 if converter.followsSource {
-                    Label("与源文件相同", systemImage: "checkmark").foregroundStyle(.secondary)
+                    Label(L("与源文件相同", "Source folder"), systemImage: "checkmark").foregroundStyle(.secondary)
                 } else {
                     Button { converter.setDirectory(nil) } label: {
-                        Label("与源文件相同", systemImage: "arrow.uturn.backward")
+                        Label(L("与源文件相同", "Source folder"), systemImage: "arrow.uturn.backward")
                     }
                         .buttonStyle(.borderless)
                         .foregroundStyle(.blue)
                         .disabled(converter.disabled)
-                        .help("保存到源文件所在的文件夹")
+                        .help(L("保存到源文件所在的文件夹", "Save next to the source file"))
                 }
             }
         }
@@ -549,15 +550,15 @@ struct Workspace: View {
         let warning = !error.isEmpty
         return HStack(spacing: 7) {
             Image(systemName: warning ? "exclamationmark.triangle" : "bolt").foregroundStyle(warning ? .orange : .blue)
-            Text(warning ? error : converter.plan?.route ?? "正在计算导出方式…")
+            Text(localizedEngineText(warning ? error : converter.plan?.route ?? L("正在计算导出方式…", "Preparing export…")))
                 .lineLimit(warning ? 2 : 1)
                 .foregroundStyle(warning ? Color.orange : Color.secondary)
             if let media = converter.media, let plan = converter.plan, !warning {
                 Divider().frame(height: 12)
-                Text(plan.estimatedSize.map { "约 " + byteLabel($0) } ?? "大小无法预估")
-                    .fixedSize().help("按码率和时长估算")
+                Text(plan.estimatedSize.map { L("约 ", "≈ ") + byteLabel($0) } ?? L("大小无法预估", "Size unknown"))
+                    .fixedSize().help(L("按码率和时长估算", "Estimated from bitrate and duration"))
                 if !compact {
-                    Text("原 \(byteLabel(media.size))").foregroundStyle(.secondary).fixedSize()
+                    Text(L("原 ", "Source ") + byteLabel(media.size)).foregroundStyle(.secondary).fixedSize()
                 }
             }
         }
@@ -570,14 +571,14 @@ struct Workspace: View {
         let fraction = min(0.99, (progress?.seconds ?? 0) / max(0.001, progress?.duration ?? 1))
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(converter.cancelling ? "正在取消…" : progress?.route ?? "选择保存位置…").fontWeight(.medium)
+                Text(converter.cancelling ? L("正在取消…", "Cancelling…") : progress.map { localizedEngineText($0.route) } ?? L("选择保存位置…", "Choose a destination…")).fontWeight(.medium)
                 Spacer()
                 if progress != nil { Text("\(Int(fraction * 100))%").foregroundStyle(.blue) }
             }
-            ProgressView(value: fraction).accessibilityLabel("导出进度")
+            ProgressView(value: fraction).accessibilityLabel(L("导出进度", "Export progress"))
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                Text("已用 \(timeLabel(converter.started.map { context.date.timeIntervalSince($0) } ?? 0))"
-                     + (progress?.speed.map { "，\($0) 播放速度" } ?? ""))
+                Text(L("已用 ", "Elapsed ") + timeLabel(converter.started.map { context.date.timeIntervalSince($0) } ?? 0)
+                     + (progress?.speed.map { L("，\($0) 播放速度", " · \($0) speed") } ?? ""))
                     .foregroundStyle(.secondary).font(.system(size: 11))
             }
         }

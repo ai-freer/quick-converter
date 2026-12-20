@@ -1,26 +1,55 @@
 # Quick Converter
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Download for Apple Silicon](https://github.com/ai-freer/quick-converter/releases/latest) · [Release notes](https://github.com/ai-freer/quick-converter/releases)
 
-Quick Converter is a drag-and-drop media converter for Apple Silicon Macs running macOS 13.5 or later. Conversions run entirely on your Mac.
+Drop a video or audio file onto your Mac, choose what to change, and export. Quick Converter shows the original and output settings side by side. Yellow highlights show exactly what will change.
 
-## Download
+**macOS 13.5+ · Apple Silicon · English and Simplified Chinese**
 
-Download the Apple Silicon ZIP, unzip it, and drag Quick Converter into Applications. The app is signed with Developer ID and notarized by Apple.
+![Quick Converter in light mode with Fast AI selected to upscale a 960 × 540 video to 1920 × 1080, keeping the original frame rate and audio](docs/screenshots/upscale-en.png)
 
-[Download from GitHub Releases](https://github.com/ai-freer/quick-converter/releases/latest)
+## Install and switch languages
 
-## What it does
+Download the **arm64 ZIP** from [GitHub Releases](https://github.com/ai-freer/quick-converter/releases/latest), unzip it and drag **Quick Converter** into Applications. The app is signed with Developer ID and notarized by Apple. FFmpeg, FFprobe and Node.js are included.
 
-- Convert video to MP4, MOV, or MKV with H.264 or H.265 and optional VideoToolbox hardware acceleration.
-- Export MP3, M4A, WAV, or a selected clip as an animated GIF.
-- Extract existing text subtitles as SRT or insert a three-frame cover at the start of a video.
-- Upscale low-resolution SDR video to 1080p with Lanczos or Apple’s low-latency super resolution on supported Macs running macOS 26 or later.
-- Check for signed updates from the app menu. Automatic checks contact GitHub and can be turned off. Media processing works offline.
+Choose **View → Language → English** or **显示 → 语言 → English**. Switching languages keeps the current file, playhead and export settings. Your choice is saved for next time.
+
+## Upscale a clip to 1080p
+
+Under **Video**, choose a **Resolution** larger than your source. The **Upscaling** menu appears below it.
+
+| Method | When to use it |
+| --- | --- |
+| **Standard (Lanczos)** | The default for resizing SDR video, including variable frame rate footage. |
+| **Fast AI** | Uses Apple’s on-device VideoToolbox super resolution on compatible Macs running macOS 26 or later. A supported 540p clip can scale 2× to 1080p, or 720p can scale 1.5×. |
+
+Fast AI needs constant frame rate SDR video with square pixels, even dimensions and a long edge of at most 1280 pixels. The app checks the available scale factors for your Mac and clip. If needed, Lanczos handles the final resize. If Fast AI is unavailable, use Standard.
+
+Upscaling preserves aspect ratio and fits within **1920 × 1080** in landscape or **1080 × 1920** in portrait. You can still keep a 4K file at its original resolution or scale it down.
+
+## Convert, trim and extract
+
+| Task | What you can do |
+| --- | --- |
+| Video | Export MP4, MOV or MKV with H.264 or HEVC. Copy compatible streams without re-encoding, or use hardware or software encoding. |
+| Cover | Step through the timeline or choose an image. The cover adds three frames and shifts audio to match. |
+| Audio | Export the first audio track as MP3, M4A or WAV. |
+| GIF | Drag the yellow handles to select a looping, silent clip. Use the arrow keys for 0.1-second adjustments. |
+| Subtitles | Save an existing text track as UTF-8 SRT. Speech and burned-in subtitles are not transcribed. |
+
+![Dark mode GIF editor with the yellow handles selecting 1.25 to 4.75 seconds of a six-second clip](docs/screenshots/gif-en.png)
+
+## Updates and privacy
+
+Media conversion runs offline. Your files stay on your Mac. The release build uses Sparkle to check GitHub for signed updates. Automatic checks are on by default, and you confirm installation.
+
+- Choose **Quick Converter → Check for Updates…** to check now. In v0.3.0, choose **检查更新…**.
+- Turn off **Quick Converter → Automatically Check for Updates** to check manually.
+- If you have v0.2.11 or an older build without Sparkle, install the latest release manually once.
 
 ## Build from source
 
-Use an Apple Silicon Mac with Xcode 26 or later and a standalone ARM64 Node.js installation (tested with Node.js 24). The native app uses SwiftUI and a Node.js worker. The local build does not include Sparkle or require signing credentials.
+Use an Apple Silicon Mac with Xcode 26 or later and a standalone ARM64 Node.js installation. The app uses SwiftUI, AppKit and AVKit with a local Node.js worker.
 
 ```sh
 npm run setup:engine
@@ -29,8 +58,10 @@ npm test
 npm start
 ```
 
-The setup command downloads FFmpeg and FFprobe and verifies them against [the pinned checksums](vendor/manifest.json). Use `npm run pack` for a local ZIP. See the [developer guide in Chinese](README.zh-CN.md#开发) and [release instructions](docs/release.md) for distribution builds.
+Setup downloads FFmpeg and FFprobe and verifies [their checksums](vendor/manifest.json). Use `npm run pack` for a local ZIP without the updater. See the [developer guide](docs/guide.zh-CN.md#开发) and [release instructions](docs/release.md) in Chinese for more detail.
 
-## Licenses
+## License
 
-Quick Converter's own code and this repository's documentation use the [MIT License](LICENSE). The bundled FFmpeg and FFprobe executables use GPLv3 or later. Their corresponding source, build script, and license notices are available alongside the app on the [Releases page](https://github.com/ai-freer/quick-converter/releases/latest). The [release notices](scripts/release/THIRD-PARTY-NOTICES.md) cover Node.js, FFmpeg and Sparkle. The app includes the applicable third-party license notices.
+Copyright © 2026 ai-freer. Quick Converter’s own code and documentation are licensed under [GPLv3 or later](LICENSE) (`GPL-3.0-or-later`). Earlier versions distributed under MIT, including v0.3.0, retain [their original terms](https://github.com/ai-freer/quick-converter/blob/54ec7aeecc671235e86ddaf5def75816aa823517/LICENSE).
+
+[Third-party notices](scripts/release/THIRD-PARTY-NOTICES.md) cover FFmpeg, FFprobe, Node.js and Sparkle. Each [release](https://github.com/ai-freer/quick-converter/releases) includes the corresponding FFmpeg source and build script.

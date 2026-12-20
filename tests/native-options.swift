@@ -2,7 +2,7 @@ import Foundation
 
 @main
 struct ResolutionTests {
-    static func main() throws {
+    @MainActor static func main() throws {
         func video(_ width: Int, _ height: Int, hdr: Bool = false) -> Media.Video {
             Media.Video(width: width, height: height, fps: 30, codec: "h264", sourceBitrate: 2e6,
                         duration: 3, hdr: hdr, fastScales: [])
@@ -26,6 +26,16 @@ struct ResolutionTests {
         let data = try JSONEncoder().encode(PlanRequest(options: options))
         let request = try JSONSerialization.jsonObject(with: data) as? [String: [String: Any]]
         assert(request?["options"]?["upscale"] as? String == "ai")
+        AppLanguage.current = .en
+        assert(Mode.video.title == "Video" && Mode.subtitle.title == "Subtitles")
+        assert(hd.resolutionChoices.first?.1.hasPrefix("Original") == true)
+        assert(video(1600, 540).resolutionChoices.last?.1 == "Long edge 1920")
+        let switched = try JSONEncoder().encode(PlanRequest(options: options))
+        let after = try JSONSerialization.jsonObject(with: switched) as? [String: [String: AnyHashable]]
+        let before = try JSONSerialization.jsonObject(with: data) as? [String: [String: AnyHashable]]
+        assert(before != nil && before == after)
+        AppLanguage.current = .zh
+        assert(Mode.video.title == "视频")
         options.prepareResolution(from: hd, to: uhd)
         assert(options.resolution == "source" && options.upscale == "lanczos")
         options.resolution = "1080"

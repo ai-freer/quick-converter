@@ -37,7 +37,13 @@ npm run pack:release
 
 脚本会打印 Apple 公证提交 ID。排查公证失败可用 `xcrun notarytool log <提交ID> --keychain-profile <profile>` 查看日志。
 
-发布时只使用正式版目录里的四个文件。先作为 GitHub Release 草稿上传，核对远端摘要后再设为 Latest。旧版 v0.2.11 不含更新器，需先手动安装。App 自有代码采用 MIT 许可，随包分发的 FFmpeg 与 FFprobe 采用 GPLv3 或更高版本。[Quick Converter 下载仓库](https://github.com/ai-freer/quick-converter/releases)
+## 发布与源码
+
+Quick Converter 自有代码和文档采用 [GPLv3 或更高版本](../LICENSE)（`GPL-3.0-or-later`）。此前以 MIT 许可发布的版本（含 v0.3.0）保留原授权。FFmpeg、FFprobe 继续按 GPLv3 或更高版本分发，其余第三方组件遵循[各自的许可](../scripts/release/THIRD-PARTY-NOTICES.md)。
+
+1. 从干净的工作区构建，将版本标签指向实际构建的提交。检查该标签的源码归档包含完整的 App 源码、构建脚本和依赖清单。
+2. 将正式版目录中的四个文件上传至 [GitHub Release](https://github.com/ai-freer/quick-converter/releases) 草稿。在发行说明中链接同一版本的 App 源码和 FFmpeg 对应源码包，确保两者均可公开下载。
+3. 核对附件摘要、源码与二进制的对应关系后再设为 Latest。旧版 v0.2.11 不含更新器，需先手动安装。
 
 ## 发布后验证
 

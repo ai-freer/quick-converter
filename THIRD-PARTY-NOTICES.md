@@ -1,4 +1,10 @@
-# Third-party components
+# Quick Converter
+
+Copyright (c) 2026 ai-freer
+
+You may redistribute and modify Quick Converter's own code and documentation under the GNU General Public License, version 3 or (at your option) any later version (`GPL-3.0-or-later`). This software is provided without warranty. See `LICENSE` for the full terms.
+
+## Third-party components
 
 This is a local development build, not a public distribution release.
 

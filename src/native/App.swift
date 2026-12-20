@@ -89,9 +89,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         closePending = true
         Task {
             let alert = NSAlert()
-            alert.messageText = "转换仍在进行，要取消并关闭吗？"
-            alert.addButton(withTitle: "继续转换")
-            alert.addButton(withTitle: "取消并关闭")
+            alert.messageText = L("转换仍在进行，要取消并关闭吗？", "An export is in progress. Cancel it and close the window?")
+            alert.addButton(withTitle: L("继续转换", "Continue Export"))
+            alert.addButton(withTitle: L("取消并关闭", "Cancel Export and Close"))
             let answer = alert.runModal()
             if answer == .alertSecondButtonReturn {
                 converter.cancelExport()
@@ -104,6 +104,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     @objc private func chooseSource() { converter?.chooseSource() }
+    @objc private func changeLanguage(_ item: NSMenuItem) {
+        guard let converter, let raw = item.representedObject as? String,
+              let language = AppLanguage(rawValue: raw), language != converter.language else { return }
+        converter.setLanguage(language)
+        installMenu()
+    }
+
     @objc private func changeAppearance(_ item: NSMenuItem) {
         if let raw = item.representedObject as? String, let appearance = Appearance(rawValue: raw) {
             converter?.setAppearance(appearance)
@@ -121,6 +128,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if menuItem.action == #selector(changeAppearance(_:)) {
             menuItem.state = converter?.appearance.rawValue == (menuItem.representedObject as? String) ? .on : .off
         }
+        if menuItem.action == #selector(changeLanguage(_:)) {
+            menuItem.state = converter?.language.rawValue == (menuItem.representedObject as? String) ? .on : .off
+        }
         if menuItem.action == #selector(chooseSource) { return converter?.disabled == false }
         return true
     }
@@ -135,34 +145,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             return menu
         }
         let app = menu("Quick Converter")
-        app.addItem(withTitle: "关于 Quick Converter", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(withTitle: L("关于 Quick Converter", "About Quick Converter"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
 #if canImport(Sparkle)
-        app.addItem(withTitle: "检查更新…", action: #selector(checkForUpdates), keyEquivalent: "").target = self
-        app.addItem(withTitle: "自动检查更新", action: #selector(toggleAutomaticChecks), keyEquivalent: "").target = self
+        app.addItem(withTitle: L("检查更新…", "Check for Updates…"), action: #selector(checkForUpdates), keyEquivalent: "").target = self
+        app.addItem(withTitle: L("自动检查更新", "Automatically Check for Updates"), action: #selector(toggleAutomaticChecks), keyEquivalent: "").target = self
         app.addItem(.separator())
 #endif
-        let open = app.addItem(withTitle: "打开文件…", action: #selector(chooseSource), keyEquivalent: "o")
+        let open = app.addItem(withTitle: L("打开文件…", "Open File…"), action: #selector(chooseSource), keyEquivalent: "o")
         open.target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "隐藏 Quick Converter", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = app.addItem(withTitle: "隐藏其他", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: L("隐藏 Quick Converter", "Hide Quick Converter"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let hideOthers = app.addItem(withTitle: L("隐藏其他", "Hide Others"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
-        app.addItem(withTitle: "全部显示", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        app.addItem(withTitle: L("全部显示", "Show All"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "退出 Quick Converter", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: L("退出 Quick Converter", "Quit Quick Converter"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
-        let edit = menu("编辑")
-        edit.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
-        let redo = edit.addItem(withTitle: "重做", action: Selector(("redo:")), keyEquivalent: "z")
+        let edit = menu(L("编辑", "Edit"))
+        edit.addItem(withTitle: L("撤销", "Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: L("重做", "Redo"), action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         edit.addItem(.separator())
-        edit.addItem(withTitle: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L("剪切", "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("复制", "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("粘贴", "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("全选", "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
 
-        let view = menu("显示")
-        let appearance = NSMenuItem(title: "外观", action: nil, keyEquivalent: "")
+        let view = menu(L("显示", "View"))
+        let appearance = NSMenuItem(title: L("外观", "Appearance"), action: nil, keyEquivalent: "")
         let choices = NSMenu(title: appearance.title)
         for mode in Appearance.allCases {
             let choice = choices.addItem(withTitle: mode.title, action: #selector(changeAppearance(_:)), keyEquivalent: "")
@@ -172,14 +182,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         appearance.submenu = choices
         view.addItem(appearance)
+        let language = NSMenuItem(title: L("语言", "Language"), action: nil, keyEquivalent: "")
+        let languages = NSMenu(title: language.title)
+        for value in AppLanguage.allCases {
+            let title = value == .zh ? "简体中文" : "English"
+            let choice = languages.addItem(withTitle: title, action: #selector(changeLanguage(_:)), keyEquivalent: "")
+            choice.target = self
+            choice.representedObject = value.rawValue
+            choice.state = converter?.language == value ? .on : .off
+        }
+        language.submenu = languages
+        view.addItem(language)
         view.addItem(.separator())
-        let fullScreen = view.addItem(withTitle: "进入全屏幕", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        let fullScreen = view.addItem(withTitle: L("进入全屏幕", "Enter Full Screen"), action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         fullScreen.keyEquivalentModifierMask = [.command, .control]
 
-        let windows = menu("窗口")
-        windows.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windows.addItem(withTitle: "缩放", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-        windows.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let windows = menu(L("窗口", "Window"))
+        windows.addItem(withTitle: L("最小化", "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windows.addItem(withTitle: L("缩放", "Zoom"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
+        windows.addItem(withTitle: L("关闭窗口", "Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         NSApp.mainMenu = bar
         NSApp.windowsMenu = windows
     }
@@ -197,7 +218,7 @@ extension AppDelegate: SPUUpdaterDelegate {
     }
 
     func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
-        if converter?.exporting == true { throw EngineError("请在导出完成后检查更新。") }
+        if converter?.exporting == true { throw EngineError(L("请在导出完成后检查更新。", "Please check for updates after the export finishes.")) }
     }
 
     // A background check started before export may finish while it is in progress.
