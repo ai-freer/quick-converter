@@ -1,0 +1,53 @@
+{
+  "name": "quick-converter",
+  "version": "0.3.0",
+  "license": "MIT",
+  "private": true,
+  "description": "A local media export workbench for macOS",
+  "author": "Daniel",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "node scripts/pack-native.cjs --open",
+    "build": "xcrun swiftc -target arm64-apple-macosx13.5 -typecheck src/native/*.swift && xcrun swiftc -target arm64-apple-macosx13.5 -typecheck src/upscale/FastUpscale.swift",
+    "setup:engine": "node scripts/fetch-engine.cjs",
+    "benchmark": "node tests/benchmark.cjs",
+    "test": "node --test tests/core.test.cjs",
+    "test:ui": "node tests/native.cjs",
+    "pack": "node scripts/pack-native.cjs",
+    "pack:release": "node scripts/pack-release.cjs",
+    "build:electron": "tsc --noEmit && vite build",
+    "test:electron": "npm run build:electron && node tests/ui.cjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "playwright": "1.58.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  },
+  "build": {
+    "appId": "local.quickconverter.app",
+    "productName": "Quick Converter",
+    "directories": { "output": "dist" },
+    "files": ["src/main.cjs", "src/preload.cjs", "src/core/**/*", "renderer-dist/**/*", "package.json", "THIRD-PARTY-NOTICES.md", "COPYING.GPLv3"],
+    "extraResources": [{ "from": "vendor/darwin-arm64", "to": "engine", "filter": ["ffmpeg", "ffprobe"] }, { "from": "vendor/manifest.json", "to": "engine/manifest.json" }],
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [{ "target": "dir", "arch": ["arm64"] }],
+      "identity": "-",
+      "sign": "scripts/sign-local.cjs",
+      "notarize": false,
+      "timestamp": "none",
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": false,
+      "icon": "assets/icon.icns"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "version": "9.1",
+  "platform": "darwin-arm64",
+  "provider": "https://www.osxexperts.net/",
+  "files": {
+    "ffmpeg": { "url": "https://www.osxexperts.net/ffmpeg91arm.zip", "sha256": "f3cc9de031a39020b7285a62667b951949a0377483b7cbf708c7126234fda34f" },
+    "ffprobe": { "url": "https://www.osxexperts.net/ffprobe91arm.zip", "sha256": "a663dbfafcd144f441834bc4af50077ccb969b635775612e5eddb6574f2caed0" }
+  }
+}
